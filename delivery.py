@@ -101,13 +101,46 @@ class GridWorld:
         grid[x,y] = "A"
         
         print(grid)
-             
+
+
+actions = ["UP","DOWN","LEFT","RIGHT","DELIVER","WAIT"]
+q_table = {}
+
+def get_q_values(state):
+    if state not in q_table:
+        q_table[state] = np.zeros(len(actions))
+    return q_table[state]
+
+def choose_action(state, epsilon=0.2):
+    if random.random() < epsilon:
+        return random.choice(actions)
+    else:
+        return actions[np.argmax(get_q_values(state))]
+
 env = GridWorld()
 
-state = env.reset()
-env.render()
+#statheres metablites gia Q-learning
+alpha = 0.1
+gamma = 0.9
+episodes = 500
 
-state, reward, done = env.step("LEFT")
-print(state, reward, done)
-
-env.render()
+#training loop
+for ep in range(episodes):
+    state = env.reset()
+    done = False
+    
+    while not done:
+        action = choose_action(state)
+        next_state, reward, done = env.step(action)
+        
+        q_values = get_q_values(state)
+        next_q = get_q_values(next_state)
+        
+        a_idx = actions.index(action)
+        
+        #Q(s,a)=Q(s,a)+α[r+γmax(Q(s',a'))-Q(s,a)]
+        q_values[a_idx] += alpha * (
+            reward + gamma * np.max(next_q) - q_values[a_idx]
+        )
+        
+        state = next_state
