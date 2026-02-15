@@ -46,6 +46,12 @@ class GridWorld:
         elif action == "RIGHT":
             y += 1
         
+        if action == "WAIT":
+            if self.agent_pos == self.traffic and self.light_state == 1:
+                reward = -0.5   #this is the right waiting
+            else:
+                reward = -2     #there is no point to wait
+      
         # Check bounds
         if (x < 0 or x >= self.size or
             y < 0 or y >= self.size):
@@ -60,7 +66,7 @@ class GridWorld:
         self.agent_pos = (x, y)
 
         # Traffic light penalty
-        if self.agent_pos == self.traffic and self.light_state == 1:
+        if self.agent_pos == self.traffic and self.light_state == 1 and action != "WAIT":
             reward -= 5
 
         # Delivery
@@ -95,10 +101,7 @@ class GridWorld:
         grid[x,y] = "A"
         
         print(grid)
-        
-
-
-       
+             
 env = GridWorld()
 
 state = env.reset()
