@@ -44,9 +44,9 @@ class GridWorld:
         # =====================
         if action == "WAIT":
             if self.agent_pos == self.traffic and self.light_state == 1:
-                reward = +2    #wait at red
+                reward = +2   #wait at red
             else:
-                reward = -1    #there is no need to wait
+                reward = -3   #there is no need to wait
 
         # =====================
         # DELIVER ACTION
@@ -92,14 +92,14 @@ class GridWorld:
 
             # traffic penalty
             if self.agent_pos == self.traffic and self.light_state == 1:
-                #print("mpika edo")
-                reward -= 15
+                print("mpika edo")
+                reward -= 8
 
         # =====================
         # FINISH CONDITION
         # =====================
         if self.d1_done:
-            reward += 10
+            #reward += 10
             done = True
 
         #print("ON TRAFFIC - light:", self.light_state)
@@ -144,7 +144,7 @@ env = GridWorld()
 
 #statheres metablites gia Q-learning
 alpha = 0.1
-gamma = 0.95
+gamma = 0.90
 episodes = 10000
 
 #training loop
@@ -153,8 +153,8 @@ for ep in range(episodes):
     done = False
     
     while not done:
-        epsilon = max(0.05, 0.8 * (0.995 ** ep))
-        #epsilon = max(0.05, 0.5 - ep/1000)
+        #epsilon = max(0.05, 0.8 * (0.995 ** ep))
+        epsilon = max(0.05, 0.5 - ep/1000)
         action = choose_action(state,epsilon)
         next_state, reward, done = env.step(action)
         
