@@ -10,7 +10,7 @@ class GridWorld:
         #self.delivery_points = [(4, 1), (2, 4)]
         self.delivery_point = (0, 4)
         self.traffic = (0, 2)
-        self.obstacles = [(1,2), (2,2)]
+        self.obstacles = [(1,2), (2,2) , (3,2)]
 
         self.actions = ["UP","DOWN","LEFT","RIGHT","DELIVER","WAIT"]
 
@@ -44,9 +44,9 @@ class GridWorld:
         # =====================
         if action == "WAIT":
             if self.agent_pos == self.traffic and self.light_state == 1:
-                reward = +1     #wait at red
+                reward = +2    #wait at red
             else:
-                reward = -2    #there is no need to wait
+                reward = -1    #there is no need to wait
 
         # =====================
         # DELIVER ACTION
@@ -54,7 +54,7 @@ class GridWorld:
         elif action == "DELIVER":
             if self.agent_pos == self.delivery_point and not self.d1_done:
                 self.d1_done = 1
-                reward = 20
+                reward += 20
             else:
                 reward = -3   # invalid delivery
 
@@ -84,22 +84,25 @@ class GridWorld:
             elif (x, y) == self.obstacles[1]:
                 reward = -10
                 x, y = self.agent_pos
+            elif (x, y) == self.obstacles[2]:
+                reward = -10
+                x, y = self.agent_pos
 
             self.agent_pos = (x, y)
 
             # traffic penalty
             if self.agent_pos == self.traffic and self.light_state == 1:
-                print("mpika edo")
-                reward -= 25
+                #print("mpika edo")
+                reward -= 15
 
         # =====================
         # FINISH CONDITION
         # =====================
         if self.d1_done:
-            reward= +10
+            reward += 10
             done = True
 
-        print("ON TRAFFIC - light:", self.light_state)
+        #print("ON TRAFFIC - light:", self.light_state)
         self.step_counter += 1
         self.update_light()
 
@@ -115,6 +118,7 @@ class GridWorld:
         grid[self.traffic] = "T"
         grid[self.obstacles[0]] = "X"
         grid[self.obstacles[1]] = "X"
+        grid[self.obstacles[2]] = "X"
         
         x,y = self.agent_pos
         grid[x,y] = "A"
@@ -140,8 +144,8 @@ env = GridWorld()
 
 #statheres metablites gia Q-learning
 alpha = 0.1
-gamma = 0.9
-episodes = 4000
+gamma = 0.95
+episodes = 10000
 
 #training loop
 for ep in range(episodes):
@@ -149,7 +153,8 @@ for ep in range(episodes):
     done = False
     
     while not done:
-        epsilon = max(0.05, 0.5 - ep/1000)
+        epsilon = max(0.05, 0.8 * (0.995 ** ep))
+        #epsilon = max(0.05, 0.5 - ep/1000)
         action = choose_action(state,epsilon)
         next_state, reward, done = env.step(action)
         
