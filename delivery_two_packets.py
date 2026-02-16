@@ -1,5 +1,6 @@
 import numpy as np
 import random
+import matplotlib.pyplot as plt
 
 class GridWorld:
     def __init__(self):
@@ -43,7 +44,7 @@ class GridWorld:
         # =====================
         if action == "WAIT":
             if self.agent_pos == self.traffic and self.light_state == 1:
-                reward = -1     #wait at red
+                reward = +2   #wait at red
             else:
                 reward = -3    #there is no need to wait
 
@@ -91,7 +92,7 @@ class GridWorld:
             # traffic penalty
             if self.agent_pos == self.traffic and self.light_state == 1:
                 #print("mpika edo")
-                reward -= 50
+                reward -= 25
 
         # =====================
         # FINISH CONDITION
@@ -142,16 +143,19 @@ env = GridWorld()
 alpha = 0.1
 gamma = 0.9
 episodes = 10000
+episode_rewards = []
 
 #training loop
 for ep in range(episodes):
     state = env.reset()
     done = False
-    
+    total_reward = 0 
+
     while not done:
         epsilon = max(0.05, 0.5 - ep/1000)
         action = choose_action(state,epsilon)
         next_state, reward, done = env.step(action)
+        total_reward += reward   # NEW
         
         q_values = get_q_values(state)
         next_q = get_q_values(next_state)
@@ -164,6 +168,23 @@ for ep in range(episodes):
         )
         
         state = next_state
+    episode_rewards.append(total_reward)  # NEW
+
+
+window = 100
+avg = np.convolve(
+    episode_rewards,
+    np.ones(window)/window,
+    mode='valid'
+)
+
+plt.plot(avg)
+plt.xscale('log')  # make x-axis logarithmic
+plt.xlabel("Episode (log scale)")
+plt.ylabel("Average Reward")
+plt.title("Training Progress (Logarithmic)")
+plt.show()
+
 
 print("\n=== TEST AFTER TRAINING ===\n")
 
