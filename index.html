@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Autonomous Agents</title>
+    <style>
+        /* ==============================
+           Glassmorphic Theme Variables
+           ============================== */
+        :root {
+            --color-glass-bg: rgba(255, 255, 255, 0.2);
+            --color-glass-border: rgba(255, 255, 255, 0.3);
+            --color-link-highlight: rgba(255, 255, 255, 0.25);
+            --color-text: #ffffff;
+            --color-focus-outline: #5ab1ff;
+            --font-family-sans-serif: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --font-weight-bold: 600;
+            --blur-value: 10px;
+            --border-radius-soft: 8px;
+            --navbar-height: 70px;
+            --navbar-padding: 1.5rem;
+            --container-width: 1140px;
+            --transition-speed: 0.3s;
+        }
+
+        .navbar__brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .brand-logo {
+            height: 40px;
+            width: auto;
+            border-radius: 6px;
+        }
+
+        /* ==============================
+           Global Styles
+           ============================== */
+        *, *::before, *::after { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: var(--font-family-sans-serif);
+            font-size: 1rem;
+            line-height: 1.5;
+            color: var(--color-text);
+            background-image: linear-gradient(45deg, #ff005c, #5200ff);
+            background-attachment: fixed;
+        }
+        a { text-decoration: none; color: inherit; }
+        ul { list-style: none; padding: 0; margin: 0; }
+        .content {
+            padding: calc(var(--navbar-height) + 2rem) var(--navbar-padding);
+            color: white;
+            text-align: center;
+        }
+
+        /* ==============================
+           Navbar Styles
+           ============================== */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; width: 100%;
+            height: var(--navbar-height);
+            display: flex; align-items: center; z-index: 1000;
+            background: var(--color-glass-bg);
+            border-bottom: 1px solid var(--color-glass-border);
+            box-shadow: 0 4px 30px rgba(0,0,0,0.1);
+            backdrop-filter: blur(var(--blur-value));
+            -webkit-backdrop-filter: blur(var(--blur-value));
+        }
+        .navbar__container {
+            display: flex; justify-content: space-between; align-items: center;
+            width: 100%; max-width: var(--container-width); margin: 0 auto;
+            padding: 0 var(--navbar-padding);
+        }
+        .navbar__brand { font-size: 1.5rem; font-weight: var(--font-weight-bold); text-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+        .navbar__link { text-shadow: 0 1px 3px rgba(0,0,0,0.3); display: block; padding: 1.25rem; font-weight: var(--font-weight-bold); transition: background-color var(--transition-speed) ease; }
+        .navbar__link:hover, .navbar__link:focus { background-color: var(--color-link-highlight); border-radius: var(--border-radius-soft); }
+        .navbar__toggle { display: block; padding: 0.5rem; border: none; background: transparent; cursor: pointer; z-index: 1001; }
+        .navbar__toggle .bar { display: block; width: 25px; height: 3px; margin: 5px auto; background-color: var(--color-text); border-radius: 2px; transition: all var(--transition-speed) ease-in-out; }
+        .navbar__toggle.is-active .bar:nth-child(2) { opacity: 0; }
+        .navbar__toggle.is-active .bar:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+        .navbar__toggle.is-active .bar:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+        .navbar__menu { display: none; flex-direction: column; width: 100%; position: absolute; top: var(--navbar-height); left: 0; z-index: -1; background: var(--color-glass-bg); backdrop-filter: blur(var(--blur-value)); -webkit-backdrop-filter: blur(var(--blur-value)); border-top: 1px solid var(--color-glass-border); padding-bottom: 1rem; }
+        .navbar__menu.is-active { display: flex; background-image: linear-gradient(45deg, #ff005c, #5200ff); }
+
+        .navbar__item { text-align: center; }
+
+        /* ==============================
+           Desktop Responsive
+           ============================== */
+        @media (min-width: 768px) {
+            .navbar__toggle { display: none; }
+            .navbar__menu { display: flex; flex-direction: row; align-items: center; position: static; width: auto; background: none; backdrop-filter: none; border: none; padding: 0; z-index: 1; }
+            .navbar__list { display: flex; align-items: center; }
+            .navbar__item { margin-left: 0.5rem; }
+            .navbar__link { padding: 0.6rem 1.1rem; }
+            .navbar__link:hover, .navbar__link:focus, .navbar__link--active { background-color: var(--color-link-highlight); }
+        }
+
+        .contact { margin-top: 2rem; padding: 15px; background-color: rgba(255,255,255,0.2); border-radius: var(--border-radius-soft); text-align: center; }
+    </style>
+</head>
+<body>
+    <header class="navbar" role="banner">
+        <div class="navbar__container">
+            <a href="#" class="navbar__brand" aria-label="Homepage">
+            <img src="pictures/racc.png" alt="Logo" class="brand-logo">
+            Autonomous Delivery Driver
+            </a> 
+            <button class="navbar__toggle" id="navbarToggle" aria-label="Toggle navigation" aria-controls="navbarMenu" aria-expanded="false">
+                <span class="bar"></span>
+                <span class="bar"></span>
+                <span class="bar"></span>
+            </button>
+            
+            <nav id="navbarMenu" class="navbar__menu" role="navigation" aria-labelledby="navbarToggle">
+                <ul class="navbar__list">
+                    <li class="navbar__item"><a href="#report" class="navbar__link navbar__link--active">Αναφορά</a></li>
+                    <li class="navbar__item"><a href="#presentation" class="navbar__link">Παρουσίαση</a></li>
+                    <li class="navbar__item"><a href="#code" class="navbar__link">Κώδικας</a></li>
+                    <li class="navbar__item"><a href="#media" class="navbar__link">Αποτελέσματα</a></li>
+                    <li class="navbar__item"><a href="#contact" class="navbar__link">Επικοινωνία</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+    
+    <main class="content">
+
+        <section id="About">
+            <h2>Autonomous Delivery Driver-Λίγα Λόγια Για Την Εργασία</h2>
+            <p>Γεια σας! Αυτή είναι η εργασία μου για το μάθημα Αυτόνομοι Πράκτορες</p>
+            <p>Ο στόχος αυτής της εργασίας είναι η μελέτη του αλγόριθμου Q-learning σε ένα grid περιβάλλον διάστασης 5x5.</p>
+            <p>Το πρόβλημα που προσπαθεί να λύσει αυτή η εργασία είναι ένα πρόβλημα μεγιστοποιήσης της ανταμοιβής που
+παίρνει ένας αυτόνομο ρομπότ πράκτορας που παραδίδει πακέτα σε μία grid πόλη μεγέθους 5x5. Η πόλη όμως
+έχει και ένα φανάρι το οποίο αλλάζει περιόδικα κάθε 4 κινήσεις που κάνει ο πράκτορας. Ο πράκτορας δεν μπορεί
+να περάσει το φανάρι όταν είναι κόκκινο, αλλά μπορεί να περιμένει πάνω σε αυτό μέχρι να γίνει πράσινο. Επίσης
+υπάρχουν κι εμπόδια τα οποία ο πράκτορας θα πρέπει να αποφύγει. Το ενδιαφέρον κομμάτι αυτής της εργασίας
+είναι να προγραμματιστεί αυτός ο πράκτορας έτσι ώστε να ”ζυγίζει” το κόστος του να περιμένει στο φανάρι από
+το να το αποφύγει</p>
+        <img src="pictures/frame_002.png" 
+         alt="Grid Environment 5x5" 
+         style="max-width: 400px; width: 100%; border-radius: 8px; margin: 20px 0;">
+        </section>
+
+        <section id="report">
+            <h2>1. Report (PDF)</h2>
+            <p><a href="html_downloads/Autonomous_Delivery_Driver.pdf" download>Download Report</a></p>
+        </section>
+
+        <section id="presentation">
+            <h2>2. Παρουσίαση (PDF / PPTX)</h2>
+            <p>
+                <a href="html_downloads/Autonomous Delivery Driver-Παρουσίαση.pdf" download>Download PDF</a> | 
+                <a href="html_downloads/Autonomous Delivery Driver.pptx" download>Download PPTX</a>
+            </p>
+        </section>
+
+        <section id="code">
+            <h2>3. Κώδικας</h2>
+            <p><a href="html_downloads/code.zip" download>Download code</a></p>
+        </section>
+
+        <section id="media">
+            <h2>4. Media</h2>
+            <p><a href="media.zip" download>Download all videos, pictures and graphs</p> 
+            <p><a href="videos/positive_reward_two_packets.mp4" download>Positive Reward Two Packets Video</a></p>
+            <p><a href="videos/negative_reward_two_packets.mp4" download>Negattive Reward Two Packets Video</a></p>
+            <p><a href="videos/negative_reward_one_packet.mp4" download>Negative Reward One Packet Video</a></p>
+            <p><a href="videos/positive_reward_one_packet.mp4" download>Positive Reward One Packet Video</a></p>
+            <img src="pictures/episode.gif" 
+     alt="Q-learning simulation"
+     style="max-width: 500px; width: 100%; border-radius: 10px;">
+
+        </section>
+
+        <section class="contact" id="contact">
+            <h2>Contact</h2>
+            <p>Αυτή η εργασία έγινε από την Ζωγραφούλα Ιωάννα Νεαμονιτάκη - 2020030088</p>
+            <p>Email: zneamonitaki@tuc.com</p>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const navbarToggle = document.getElementById('navbarToggle');
+            const navbarMenu = document.getElementById('navbarMenu');
+            navbarToggle.addEventListener('click', function () {
+                navbarToggle.classList.toggle('is-active');
+                navbarMenu.classList.toggle('is-active');
+                const isExpanded = navbarToggle.getAttribute('aria-expanded') === 'true';
+                navbarToggle.setAttribute('aria-expanded', !isExpanded);
+            });
+        });
+    </script>
+</body>
+</html>
