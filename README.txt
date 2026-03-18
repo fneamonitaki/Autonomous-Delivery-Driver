@@ -1,3 +1,7 @@
+If you download the whole project, please open the html file! You can see overthing there.
+
+If you want to run the python program:
+
 There are two python files in this project
 delivery_two_packets.py and delivery_one_packet.py
 The delivery_two_packets.py has a menu choice
